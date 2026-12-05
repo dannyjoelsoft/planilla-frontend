@@ -43,7 +43,7 @@ La app queda en `http://localhost:3000`.
 docker build -t planilla-web .
 
 # Azure Container Apps (la API se resuelve por su nombre interno)
-docker build --build-arg API_URL=http://planilla-api -t <acr>.azurecr.io/planilla-web:<tag> .
+docker build --build-arg API_URL=http://ca-planilla-api-dev -t <acr>.azurecr.io/planilla-web:v1 .
 ```
 
 ## Scripts

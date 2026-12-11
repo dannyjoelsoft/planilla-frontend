@@ -19,7 +19,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function refresh() {
     try {
-      const profile = await api<Me>('/api/auth/me');
+      const profile = await api<Me>('/api/v1/auth/me');
       setMe(profile);
       return profile;
     } catch {
@@ -35,7 +35,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   async function logout() {
-    await api('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
+    await api('/api/v1/auth/logout', { method: 'POST' }).catch(() => undefined);
     setMe(null);
   }
 

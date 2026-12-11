@@ -14,7 +14,7 @@ Aplicación web de **Planilla Web**, construida con Next.js 15 + React 19 + Type
 
 - `login`, `consentimiento` (rúbrica digital), `planilla` (nueva planilla), `historial` (V°B°, pagos, comprobantes, exportación) y `ajustes` (administración).
 - Los PDFs (jsPDF / pdf-lib), los correos `.eml` y los Excel (`xlsx`) se generan **en el navegador**.
-- Todas las llamadas van a `/api/*`. `next.config.js` las reescribe hacia `API_URL`, así que la API y la web comparten origen y las cookies httpOnly funcionan sin CORS.
+- Todas las llamadas van a `/api/v1/*`. `next.config.js` las reescribe hacia `API_URL`, así que la API y la web comparten origen y las cookies httpOnly funcionan sin CORS.
 
 ## Desarrollo local
 

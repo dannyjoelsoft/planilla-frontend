@@ -36,13 +36,13 @@ function Historial() {
     if (filters.pago !== 'ALL') params.set('pago', filters.pago);
     if (filters.search.trim()) params.set('search', filters.search.trim());
     const query = params.toString();
-    const data = await api<Planilla[]>(`/api/planillas${query ? `?${query}` : ''}`);
+    const data = await api<Planilla[]>(`/api/v1/planillas${query ? `?${query}` : ''}`);
     setPlanillas(data);
   }
 
   useEffect(() => {
     if (!me) return;
-    api<Area[]>('/api/areas').then(setAreas).catch((err: Error) => setError(err.message));
+    api<Area[]>('/api/v1/areas').then(setAreas).catch((err: Error) => setError(err.message));
   }, [me]);
 
   useEffect(() => {
@@ -91,7 +91,7 @@ function Historial() {
         'Partida Contable (PC)': linea.pc,
         'Monto (S/)': linea.monto,
         'Total Planilla (S/)': planilla.total,
-        'URL del PDF': lineaIndex === 0 ? `/api/planillas/${planilla.id}/pdf` : '',
+        'URL del PDF': lineaIndex === 0 ? `/api/v1/planillas/${planilla.id}/pdf` : '',
       };
       if (isAdmin) {
         record.Trabajador = planilla.userNombre;
@@ -199,16 +199,16 @@ function Historial() {
                   {index === 0 && <td rowSpan={planilla.lineas.length}><input type="checkbox" checked={selected.includes(planilla.id)} onChange={(e) => setSelected((current) => e.target.checked ? [...current, planilla.id] : current.filter((id) => id !== planilla.id))} /></td>}
                   <td>{index + 1}</td>
                   {index === 0 && <>
-                    <td rowSpan={planilla.lineas.length}><a href={`/api/planillas/${planilla.id}/pdf`} target="_blank" rel="noreferrer" className="btn xs ghost">📄</a></td>
+                    <td rowSpan={planilla.lineas.length}><a href={`/api/v1/planillas/${planilla.id}/pdf`} target="_blank" rel="noreferrer" className="btn xs ghost">📄</a></td>
                     <td rowSpan={planilla.lineas.length} style={{ fontWeight: 600 }}>{planilla.clave}</td>
                     <td rowSpan={planilla.lineas.length}>{planilla.areaNombre || '—'}</td>
                     <td rowSpan={planilla.lineas.length}>
                       <span className={`badge ${planilla.vbOk ? 'ok' : 'warn'}`}>{planilla.vbOk ? '✅ Aprobado' : '⏳ Pendiente'}</span>
                       {planilla.vbByName && <div className="hint" style={{ marginTop: 2 }}>{planilla.vbByName}</div>}
-                      {canApprove(planilla) && <button className="btn xs ghost" style={{ marginTop: 4 }} onClick={() => act(`/api/planillas/${planilla.id}/vb`, { valor: !planilla.vbOk })}>{planilla.vbOk ? 'Quitar VB' : 'Dar VB'}</button>}
+                      {canApprove(planilla) && <button className="btn xs ghost" style={{ marginTop: 4 }} onClick={() => act(`/api/v1/planillas/${planilla.id}/vb`, { valor: !planilla.vbOk })}>{planilla.vbOk ? 'Quitar VB' : 'Dar VB'}</button>}
                     </td>
                     <td rowSpan={planilla.lineas.length}>
-                      {isAdmin ? <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={planilla.pagado} onChange={(e) => act(`/api/planillas/${planilla.id}/pago`, { valor: e.target.checked })} style={{ width: 'auto' }} /> </label> : null}
+                      {isAdmin ? <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={planilla.pagado} onChange={(e) => act(`/api/v1/planillas/${planilla.id}/pago`, { valor: e.target.checked })} style={{ width: 'auto' }} /> </label> : null}
                       <span className={`badge ${planilla.pagado ? 'ok' : 'warn'}`}>{planilla.pagado ? '💰 Pagado' : '⏳ No pagado'}</span>
                     </td>
                     <td rowSpan={planilla.lineas.length}>
@@ -238,7 +238,7 @@ function Historial() {
             <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0' }}>
               {comps.comprobantes.map((comp) => (
                 <li key={comp.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
-                  <a href={`/api/comprobantes/${comp.id}/archivo`}>📄 {comp.originalName}</a>
+                  <a href={`/api/v1/comprobantes/${comp.id}/archivo`}>📄 {comp.originalName}</a>
                   <span className="hint" style={{ marginLeft: 8 }}>{comp.uploadedByName} · {formatDate(comp.uploadedAt)}</span>
                 </li>
               ))}
@@ -285,7 +285,7 @@ function LineaCells({ editing, planilla, linea, onSaved, onError }: {
         {linea.orden === 1 && <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />}
         <button className="btn xs primary" style={{ marginTop: 4 }} onClick={async () => {
           try {
-            await api(`/api/planillas/${planilla.id}/lineas/${linea.id}`, {
+            await api(`/api/v1/planillas/${planilla.id}/lineas/${linea.id}`, {
               method: 'PATCH',
               body: JSON.stringify({
                 destino, motivo, proyecto, monto: Number(monto),
@@ -300,7 +300,7 @@ function LineaCells({ editing, planilla, linea, onSaved, onError }: {
         <button className="btn xs danger" style={{ marginTop: 4 }} onClick={async () => {
           if (!confirm('¿Eliminar esta línea?')) return;
           try {
-            await api(`/api/planillas/${planilla.id}/lineas/${linea.id}`, { method: 'DELETE' });
+            await api(`/api/v1/planillas/${planilla.id}/lineas/${linea.id}`, { method: 'DELETE' });
             await onSaved();
           } catch (err) {
             onError(err instanceof Error ? err.message : 'No se pudo eliminar.');
@@ -319,7 +319,7 @@ function ComprobanteButton({ planilla, onDone, onError }: { planilla: Planilla; 
       const form = new FormData();
       Array.from(files).forEach((file) => form.append('files', file));
       try {
-        await api(`/api/planillas/${planilla.id}/comprobantes`, { method: 'POST', body: form });
+        await api(`/api/v1/planillas/${planilla.id}/comprobantes`, { method: 'POST', body: form });
         await onDone();
       } catch (err) {
         onError(err instanceof Error ? err.message : 'No se pudieron subir los comprobantes.');

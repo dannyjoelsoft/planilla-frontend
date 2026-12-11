@@ -36,18 +36,18 @@ function NuevaPlanilla() {
   useEffect(() => {
     if (!me?.hasRubrica) return;
     setProyecto(me.proyDef || me.proyectos[0] || '');
-    api<{ partidas: Partida[] }>('/api/movilidades').then((data) => {
+    api<{ partidas: Partida[] }>('/api/v1/movilidades').then((data) => {
       setPartidas(data.partidas);
       setRows([empty(me.proyDef || me.proyectos[0] || '', data.partidas[0]?.codigo || '')]);
     }).catch((err: Error) => setError(err.message));
-    api<{ serie: string; numero: string }>('/api/planillas/siguiente')
+    api<{ serie: string; numero: string }>('/api/v1/planillas/siguiente')
       .then((data) => setNumero(`${data.serie}-${data.numero}`))
       .catch((err: Error) => setError(err.message));
   }, [me]);
 
   useEffect(() => {
     if (!fecha) return;
-    api<{ gastado: number }>(`/api/planillas/acumulado?fecha=${fecha}`)
+    api<{ gastado: number }>(`/api/v1/planillas/acumulado?fecha=${fecha}`)
       .then((data) => setGastado(data.gastado))
       .catch(() => setGastado(0));
   }, [fecha]);
@@ -66,9 +66,9 @@ function NuevaPlanilla() {
     setPending(true);
     setError('');
     try {
-      const siguiente = await api<{ serie: string; numero: string }>('/api/planillas/siguiente');
-      const logo = me.empresa?.hasLogo ? await fetchDataUrl(`/api/empresas/${me.empresa.id}/logo`) : '';
-      const rubrica = await fetchDataUrl(`/api/usuarios/${me.id}/firma`);
+      const siguiente = await api<{ serie: string; numero: string }>('/api/v1/planillas/siguiente');
+      const logo = me.empresa?.hasLogo ? await fetchDataUrl(`/api/v1/empresas/${me.empresa.id}/logo`) : '';
+      const rubrica = await fetchDataUrl(`/api/v1/usuarios/${me.id}/firma`);
       const lineas = usable.map((row) => ({
         destino: row.destino.toUpperCase(),
         motivo: row.motivo.toUpperCase(),
@@ -90,7 +90,7 @@ function NuevaPlanilla() {
       const form = new FormData();
       form.append('payload', JSON.stringify({ fechaEmision: fecha, lineas }));
       form.append('pdf', pdf, `${siguiente.serie}-${siguiente.numero}.pdf`);
-      await api('/api/planillas', { method: 'POST', body: form });
+      await api('/api/v1/planillas', { method: 'POST', body: form });
       router.push('/historial');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar la planilla.');

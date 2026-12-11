@@ -23,7 +23,7 @@ export default function LoginPage() {
     setError('');
     setPending(true);
     try {
-      await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+      await api('/api/v1/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
       const me = await refresh();
       if (!me) {
         setError('No se pudo cargar el perfil.');

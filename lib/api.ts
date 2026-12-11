@@ -20,8 +20,8 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
     headers.set('Content-Type', 'application/json');
   }
   const response = await fetch(path, { ...init, headers, credentials: 'include' });
-  if (response.status === 401 && retry && !path.startsWith('/api/auth/login') && path !== '/api/auth/refresh') {
-    const refresh = await fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' });
+  if (response.status === 401 && retry && !path.startsWith('/api/v1/auth/login') && path !== '/api/v1/auth/refresh') {
+    const refresh = await fetch('/api/v1/auth/refresh', { method: 'POST', credentials: 'include' });
     if (refresh.ok) return api<T>(path, init, false);
   }
   if (!response.ok) {

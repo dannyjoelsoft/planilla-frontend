@@ -32,11 +32,11 @@ function Ajustes() {
 
   async function load() {
     const [users, emps, ars, pcs, mov] = await Promise.all([
-      api<Usuario[]>('/api/usuarios'),
-      api<Empresa[]>('/api/empresas'),
-      api<Area[]>('/api/areas'),
-      api<Partida[]>('/api/partidas'),
-      api<{ codigos: string[] }>('/api/movilidades'),
+      api<Usuario[]>('/api/v1/usuarios'),
+      api<Empresa[]>('/api/v1/empresas'),
+      api<Area[]>('/api/v1/areas'),
+      api<Partida[]>('/api/v1/partidas'),
+      api<{ codigos: string[] }>('/api/v1/movilidades'),
     ]);
     setUsuarios(users);
     setEmpresas(emps);
@@ -105,7 +105,7 @@ function Usuarios({ usuarios, empresas, areas, onSaved, onError }: {
   async function crear(event: FormEvent) {
     event.preventDefault();
     try {
-      await api('/api/usuarios', { method: 'POST', body: JSON.stringify(nuevo) });
+      await api('/api/v1/usuarios', { method: 'POST', body: JSON.stringify(nuevo) });
       setNuevo({ email: '', password: '', nombres: '', apellidos: '', dni: '' });
       await onSaved();
     } catch (err) {
@@ -158,7 +158,7 @@ function UsuarioRow({ user, empresas, areas, onSaved, onError }: {
 
   async function guardar() {
     try {
-      await api(`/api/usuarios/${user.id}`, {
+      await api(`/api/v1/usuarios/${user.id}`, {
         method: 'PATCH',
         body: JSON.stringify({
           nombres: form.nombres,
@@ -217,11 +217,11 @@ function UsuarioRow({ user, empresas, areas, onSaved, onError }: {
           {MONEDAS.map((moneda) => <option key={moneda}>{moneda}</option>)}
         </select>
         <button className="btn primary small" onClick={guardar}>Guardar</button>
-        {user.hasConsentimiento && <a className="btn small" href={`/api/usuarios/${user.id}/consentimiento`} target="_blank" rel="noreferrer">Consentimiento</a>}
+        {user.hasConsentimiento && <a className="btn small" href={`/api/v1/usuarios/${user.id}/consentimiento`} target="_blank" rel="noreferrer">Consentimiento</a>}
         <button className="btn small" onClick={async () => {
           if (!confirm(`¿Pedir de nuevo la rúbrica a ${user.nombres}?`)) return;
           try {
-            await api(`/api/usuarios/${user.id}/reset-consentimiento`, { method: 'POST' });
+            await api(`/api/v1/usuarios/${user.id}/reset-consentimiento`, { method: 'POST' });
             await onSaved();
           } catch (err) {
             onError(err instanceof Error ? err.message : 'No se pudo resetear.');
@@ -230,7 +230,7 @@ function UsuarioRow({ user, empresas, areas, onSaved, onError }: {
         <input type="password" placeholder="Nueva clave" value={clave} onChange={(e) => setClave(e.target.value)} />
         <button className="btn small" onClick={async () => {
           try {
-            await api(`/api/usuarios/${user.id}/clave`, { method: 'PATCH', body: JSON.stringify({ password: clave }) });
+            await api(`/api/v1/usuarios/${user.id}/clave`, { method: 'PATCH', body: JSON.stringify({ password: clave }) });
             setClave('');
             alert('Clave actualizada.');
           } catch (err) {
@@ -258,7 +258,7 @@ function Movilidades({ codigos, partidas, onSaved, onError }: { codigos: string[
         <button className="btn small" onClick={() => { if (codigo.trim()) setLista([...lista, codigo.trim()]); setCodigo(''); }}>Agregar</button>
         <button className="btn primary small" onClick={async () => {
           try {
-            await api('/api/movilidades', { method: 'PUT', body: JSON.stringify({ codigos: lista }) });
+            await api('/api/v1/movilidades', { method: 'PUT', body: JSON.stringify({ codigos: lista }) });
             await onSaved();
           } catch (err) {
             onError(err instanceof Error ? err.message : 'No se pudo guardar.');
@@ -279,7 +279,7 @@ function Partidas({ partidas, onSaved, onError }: { partidas: Partida[]; onSaved
         <input placeholder="Descripción" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
         <button className="btn primary small" onClick={async () => {
           try {
-            await api('/api/partidas', { method: 'POST', body: JSON.stringify({ codigo, descripcion }) });
+            await api('/api/v1/partidas', { method: 'POST', body: JSON.stringify({ codigo, descripcion }) });
             setCodigo('');
             setDescripcion('');
             await onSaved();
@@ -298,7 +298,7 @@ function Partidas({ partidas, onSaved, onError }: { partidas: Partida[]; onSaved
             descripcion: String(row.Descripcion || row.descripcion || row.Descripción || '').trim(),
           })).filter((item) => item.codigo);
           try {
-            await api('/api/partidas/importar', { method: 'POST', body: JSON.stringify({ items }) });
+            await api('/api/v1/partidas/importar', { method: 'POST', body: JSON.stringify({ items }) });
             await onSaved();
           } catch (err) {
             onError(err instanceof Error ? err.message : 'No se pudo importar.');
@@ -326,13 +326,13 @@ function PartidaRow({ pc, onSaved, onError }: { pc: Partida; onSaved: () => Prom
       <td>
         <button className="btn small" onClick={async () => {
           try {
-            await api(`/api/partidas/${encodeURIComponent(pc.codigo)}`, { method: 'PATCH', body: JSON.stringify({ descripcion }) });
+            await api(`/api/v1/partidas/${encodeURIComponent(pc.codigo)}`, { method: 'PATCH', body: JSON.stringify({ descripcion }) });
             await onSaved();
           } catch (err) { onError(err instanceof Error ? err.message : 'Error'); }
         }}>Guardar</button>
         <button className="btn small danger" onClick={async () => {
           try {
-            await api(`/api/partidas/${encodeURIComponent(pc.codigo)}`, { method: 'DELETE' });
+            await api(`/api/v1/partidas/${encodeURIComponent(pc.codigo)}`, { method: 'DELETE' });
             await onSaved();
           } catch (err) { onError(err instanceof Error ? err.message : 'Error'); }
         }}>Eliminar</button>
@@ -352,7 +352,7 @@ function Areas({ areas, usuarios, onSaved, onError }: { areas: Area[]; usuarios:
         <input placeholder="IDs exactos, separados por coma" value={nuevo.ids} onChange={(e) => setNuevo({ ...nuevo, ids: e.target.value })} />
         <button className="btn primary small" onClick={async () => {
           try {
-            await api('/api/areas', {
+            await api('/api/v1/areas', {
               method: 'POST',
               body: JSON.stringify({
                 id: nuevo.id.trim().toLowerCase(),
@@ -388,7 +388,7 @@ function AreaRow({ area, usuarios, onSaved, onError }: { area: Area; usuarios: U
       <input value={ids} onChange={(e) => setIds(e.target.value)} />
       <button className="btn small primary" onClick={async () => {
         try {
-          await api(`/api/areas/${area.id}`, {
+          await api(`/api/v1/areas/${area.id}`, {
             method: 'PATCH',
             body: JSON.stringify({
               nombre,
@@ -402,7 +402,7 @@ function AreaRow({ area, usuarios, onSaved, onError }: { area: Area; usuarios: U
       }}>Guardar</button>
       <button className="btn small danger" onClick={async () => {
         try {
-          await api(`/api/areas/${area.id}`, { method: 'DELETE' });
+          await api(`/api/v1/areas/${area.id}`, { method: 'DELETE' });
           await onSaved();
         } catch (err) { onError(err instanceof Error ? err.message : 'Error'); }
       }}>Eliminar</button>
@@ -422,7 +422,7 @@ function Empresas({ empresas, onSaved, onError }: { empresas: Empresa[]; onSaved
         <input placeholder="Dirección" value={direccion} onChange={(e) => setDireccion(e.target.value)} />
         <button className="btn primary small" onClick={async () => {
           try {
-            await api('/api/empresas', { method: 'POST', body: JSON.stringify({ razon, ruc, direccion }) });
+            await api('/api/v1/empresas', { method: 'POST', body: JSON.stringify({ razon, ruc, direccion }) });
             setRazon(''); setRuc(''); setDireccion('');
             await onSaved();
           } catch (err) { onError(err instanceof Error ? err.message : 'No se pudo crear la empresa.'); }
@@ -439,13 +439,13 @@ function EmpresaRow({ empresa, onSaved, onError }: { empresa: Empresa; onSaved: 
   const [direccion, setDireccion] = useState(empresa.direccion);
   return (
     <div className="card"><div className="card-b row">
-      {empresa.hasLogo && <img alt="" src={`/api/empresas/${empresa.id}/logo`} style={{ height: 36 }} />}
+      {empresa.hasLogo && <img alt="" src={`/api/v1/empresas/${empresa.id}/logo`} style={{ height: 36 }} />}
       <input value={razon} onChange={(e) => setRazon(e.target.value)} />
       <input value={ruc} onChange={(e) => setRuc(e.target.value)} />
       <input value={direccion} onChange={(e) => setDireccion(e.target.value)} />
       <button className="btn small primary" onClick={async () => {
         try {
-          await api(`/api/empresas/${empresa.id}`, { method: 'PATCH', body: JSON.stringify({ razon, ruc, direccion }) });
+          await api(`/api/v1/empresas/${empresa.id}`, { method: 'PATCH', body: JSON.stringify({ razon, ruc, direccion }) });
           await onSaved();
         } catch (err) { onError(err instanceof Error ? err.message : 'Error'); }
       }}>Guardar</button>
@@ -455,7 +455,7 @@ function EmpresaRow({ empresa, onSaved, onError }: { empresa: Empresa; onSaved: 
         const form = new FormData();
         form.append('logo', file);
         try {
-          await api(`/api/empresas/${empresa.id}/logo`, { method: 'POST', body: form });
+          await api(`/api/v1/empresas/${empresa.id}/logo`, { method: 'POST', body: form });
           await onSaved();
         } catch (err) { onError(err instanceof Error ? err.message : 'No se pudo subir el logo.'); }
       }} />

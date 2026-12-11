@@ -21,7 +21,7 @@ export async function downloadEml(me: Me, planillas: Planilla[]) {
   const saltados: string[] = [];
   for (const planilla of planillas) {
     try {
-      const response = await fetch(`/api/planillas/${planilla.id}/pdf`, { credentials: 'include' });
+      const response = await fetch(`/api/v1/planillas/${planilla.id}/pdf`, { credentials: 'include' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const bytes = await response.arrayBuffer();
       const src = await PDFDocument.load(bytes);

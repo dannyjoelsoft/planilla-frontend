@@ -82,7 +82,7 @@ function ConsentForm() {
     setError('');
     try {
       const rubrica = canvasRef.current.toDataURL('image/png');
-      const logo = me.empresa?.hasLogo ? await fetchDataUrl(`/api/empresas/${me.empresa.id}/logo`) : '';
+      const logo = me.empresa?.hasLogo ? await fetchDataUrl(`/api/v1/empresas/${me.empresa.id}/logo`) : '';
       const pdf = await generateConsentPdf({
         nombres: me.nombres,
         apellidos: me.apellidos,
@@ -96,7 +96,7 @@ function ConsentForm() {
       const form = new FormData();
       form.append('firma', firmaBlob, 'rubrica.png');
       form.append('consentimiento', pdf, 'consentimiento.pdf');
-      await api('/api/usuarios/consentimiento', { method: 'POST', body: form });
+      await api('/api/v1/usuarios/consentimiento', { method: 'POST', body: form });
       await refresh();
       router.replace('/planilla');
     } catch (err) {

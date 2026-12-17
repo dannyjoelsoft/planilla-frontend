@@ -43,13 +43,28 @@ La app queda en `http://localhost:3000`.
 docker build -t planilla-web .
 
 # Azure Container Apps (la API se resuelve por su nombre interno)
-docker build --build-arg API_URL=http://ca-planilla-api-dev -t <acr>.azurecr.io/planilla-web:v1 .
+docker build --build-arg API_URL=http://ca-planilla-api-dev -t <acr>.azurecr.io/planilla-web-dev:v1 .
 ```
+
+## CI/CD (GitHub Actions -> ACR y Container Apps)
+
+El workflow [.github/workflows/docker-acr.yml](.github/workflows/docker-acr.yml) compila la imagen multi-stage (`linux/amd64`) pasando `API_URL=http://ca-planilla-api-<env>` en tiempo de build, la publica en el ACR configurado en `planilla-terraform/bootstrap/` y actualiza el Container App correspondiente:
+
+| Evento | Imagen en ACR (`API_URL` build-arg) | Tags | Despliegue en ACA |
+|---|---|---|---|
+| `pull_request` -> `main` | Solo validación de build (`push: false`, `http://ca-planilla-api-dev`) | — | No |
+| `push` -> `main` | `acrplanillawestcentralus.azurecr.io/planilla-web-dev` (`http://ca-planilla-api-dev`) | `latest`, `sha-<7>` | Sí (`ca-planilla-web-dev`) |
+| `workflow_dispatch` | `acrplanillawestcentralus.azurecr.io/planilla-web-<env>` (`http://ca-planilla-api-<env>`) | `latest`, `sha-<7>` + `tag` opcional | Opcional (`desplegar: true` por defecto) |
+
+### Configuración requerida en GitHub y Azure
+- **Secreto requerido:** `AZURE_CREDENTIALS_PLANILLA` en **Settings -> Secrets and variables -> Actions** (mismo JSON del Service Principal usado en `planilla-terraform`, con rol **`AcrPush`** sobre `acrplanillawestcentralus` y **`Contributor`** sobre `rg-planilla-westcentralus`).
+- **Variables opcionales:** `ACR_NAME` (por defecto `acrplanillawestcentralus`) y `AZURE_RESOURCE_GROUP` (por defecto `rg-planilla-westcentralus`).
+- **Prerrequisito:** para el despliegue automático (`desplegar: true`), `bootstrap/` y `envs/<env>/` deben haber sido aplicados previamente en Azure. Si solo deseas subir la imagen antes de aplicar Terraform, ejecuta el workflow manualmente con `desplegar` desmarcado.
 
 ## Scripts
 
 ```bash
-npm run dev     # desarrollo en :3000
-npm run build   # build de producción
-npm run start   # sirve el build en :3000
+npm run dev                         # desarrollo en :3000
+npm run build                       # build de producción (output: 'standalone')
+node .next/standalone/server.js     # sirve el build standalone en :3000 (después de copiar public y .next/static)
 ```

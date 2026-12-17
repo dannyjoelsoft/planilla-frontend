@@ -6,7 +6,10 @@ build
 .gitignore
 .env
 .env.*
-!.env.example
+.env.example
+Dockerfile
+docker-compose*.yml
+*.md
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
